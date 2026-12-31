@@ -84,8 +84,18 @@ class InquiryPriceCreateInstanceRequest extends AbstractModel
      */
     public ?array $dataDisks = null;
 
+    /**
+     * LocalDisks 本地盘相关信息。
+     * 若不指定该参数，则不询价本地盘。
+     * 可售规格可通过调用 **DescribeLocalDiskSpecs** 获取。
+     *
+     * @var list<LocalDisk>|null
+     */
+    public ?array $localDisks = null;
+
     /** @var array<string,class-string<AbstractModel>> */
     protected static array $_typeMap = [
         'dataDisks' => DataDisk::class,
+        'localDisks' => LocalDisk::class,
     ];
 }

@@ -483,4 +483,274 @@ final class ZecClientTest extends TestCase
         self::assertSame('APAC', $region->wideRegionName);
         self::assertSame('Asia Pacific', $region->wideRegionTitle);
     }
+
+    /**
+     * @param  array<string,mixed>  $payload
+     * @param  array<string,mixed>  $result
+     */
+    #[DataProvider('v0265AddedActionProvider')]
+    public function test_v0265_added_actions_preserve_the_official_contract(string $action, array $payload, array $result): void
+    {
+        Http::fake(['*' => Http::response(['requestId' => 'outer', 'response' => $result + ['requestId' => 'inner']], 200)]);
+        $class = 'ZenlayerCloud\\Laravel\\Zec\\V20250901\\Models\\'.$action.'Request';
+        $request = (new $class)->fromArray($payload);
+
+        $response = ZenlayerCloud::zec()->{$action}($request);
+
+        self::assertSame('outer', $response->requestId);
+        self::assertEquals($result + ['requestId' => 'inner'], $response->response->toArray());
+        Http::assertSent(fn (Request $sent): bool => $sent->url() === 'https://console.zenlayer.com/api/v2/zec'
+            && $sent->header('x-zc-action') === [$action]
+            && $sent->header('x-zc-version') === ['2025-09-01']
+            && $sent->header('x-zc-service') === ['zec']
+            && $sent->data() === $payload);
+        Http::assertSentCount(1);
+    }
+
+    /** @return array<string,array{string,array<string,mixed>,array<string,mixed>}> */
+    public static function v0265AddedActionProvider(): array
+    {
+        return [
+            'instance type network limits' => ['DescribeInstanceTypeNetworkLimits',
+                ['instanceTypes' => ['z2a.cpu.1']],
+                ['networkLimitSet' => [['instanceType' => 'z2a.cpu.1', 'maxNicCount' => 4, 'maxIpv4PerNic' => 10]]]],
+            'import custom image' => ['ImportImage',
+                ['sourceUrl' => 'https://example.com/ubuntu.qcow2', 'imageName' => 'ubuntu-custom', 'regionId' => 'asia-east-1',
+                    'osDistro' => 'Ubuntu', 'resourceGroupId' => 'rg-test', 'tags' => ['tags' => [['key' => 'env', 'value' => 'prod']]]],
+                ['imageId' => 'img-imported']],
+            'local disk specs' => ['DescribeLocalDiskSpecs',
+                ['zoneId' => 'SEL-A'],
+                ['localDiskSpecs' => [['diskCategory' => 'LOCAL_NVME_SSD', 'diskSize' => 1600, 'instanceTypes' => ['z2a']]]]],
+            'withdraw IPv4 CIDR advertisement' => ['WithdrawCidrAdvertisement', ['cidrId' => 'cidr-v4'], []],
+            'resume IPv4 CIDR advertisement' => ['ResumeCidrAdvertisement', ['cidrId' => 'cidr-v4'], []],
+            'withdraw IPv6 CIDR advertisement' => ['WithdrawIpv6CidrAdvertisement', ['cidrId' => 'cidr-v6'], []],
+            'resume IPv6 CIDR advertisement' => ['ResumeIpv6CidrAdvertisement', ['cidrId' => 'cidr-v6'], []],
+            'associate subnet IPv6 CIDRs' => ['AssociateSubnetIpv6CidrBlocks',
+                ['subnetId' => 'subnet-test', 'ipv6CidrBlocks' => [['ipv6CidrBlockId' => 'cidr-v6', 'amount' => 2, 'ipv6MaskLength' => 96]]],
+                ['ipv6CidrBlocks' => [[
+                    'cidrBlock' => '2001:db8::/64', 'ipv6Type' => 'Public', 'isPrimary' => false,
+                    'ipv6MaskLength' => 96, 'gatewayIpAddress' => '2001:db8::1', 'isp' => 'BGP',
+                    'poolId' => 'pool-1', 'isDefaultPool' => false, 'ipv6CidrBlockId' => 'cidr-v6', 'usedIpv6Count' => 0,
+                ]]]],
+            'unassociate subnet IPv6 CIDR' => ['UnassociateSubnetIpv6CidrBlock',
+                ['subnetId' => 'subnet-test', 'ipv6CidrBlock' => '2001:db8::/64'], []],
+        ];
+    }
+
+    public function test_v0265_new_nested_models_are_hydrated(): void
+    {
+        Http::fakeSequence()
+            ->push(['response' => ['networkLimitSet' => [['instanceType' => 'z2a.cpu.1', 'maxNicCount' => 4, 'maxIpv4PerNic' => 10]]]])
+            ->push(['response' => ['localDiskSpecs' => [['diskCategory' => 'LOCAL_NVME_SSD', 'diskSize' => 1600, 'instanceTypes' => ['z2a']]]]])
+            ->push(['response' => ['ipv6CidrBlocks' => [['cidrBlock' => '2001:db8::/64', 'isPrimary' => false, 'isDefaultPool' => false, 'usedIpv6Count' => 0]]]])
+            ->push(['response' => ['dataSet' => [['nicId' => 'nic-test', 'ipv6CidrBlocks' => [[
+                'ipv6Id' => 'ipv6-1', 'cidrBlock' => '2001:db8::/96', 'primaryIpv6' => '2001:db8::2',
+                'ipv6Type' => 'Public', 'subnetIpv6CidrBlock' => '2001:db8::/64',
+            ]]]]]])
+            ->push(['response' => ['dataSet' => [[
+                'subnetId' => 'subnet-test',
+                'ipv6CidrBlocks' => [[
+                    'cidrBlock' => '2001:db8::/64',
+                    'isPrimary' => true,
+                    'isDefaultPool' => false,
+                    'usedIpv6Count' => 1,
+                ]],
+                'tags' => ['tags' => [['key' => 'tier', 'value' => 'web']]],
+            ]]]]);
+
+        $limits = ZenlayerCloud::zec()->DescribeInstanceTypeNetworkLimits(new Models\DescribeInstanceTypeNetworkLimitsRequest)->response->networkLimitSet;
+        self::assertInstanceOf(Models\InstanceTypeNetworkLimit::class, $limits[0]);
+        self::assertSame(4, $limits[0]->maxNicCount);
+        self::assertSame(10, $limits[0]->maxIpv4PerNic);
+
+        $specs = ZenlayerCloud::zec()->DescribeLocalDiskSpecs(new Models\DescribeLocalDiskSpecsRequest)->response->localDiskSpecs;
+        self::assertInstanceOf(Models\LocalDiskSpec::class, $specs[0]);
+        self::assertSame(['z2a'], $specs[0]->instanceTypes);
+
+        $assocRequest = (new Models\AssociateSubnetIpv6CidrBlocksRequest)->fromArray([
+            'subnetId' => 'subnet-test',
+            'ipv6CidrBlocks' => [['ipv6CidrBlockId' => 'cidr-v6', 'amount' => 1, 'ipv6MaskLength' => 96]],
+        ]);
+        self::assertInstanceOf(Models\Ipv6CidrBlockItem::class, $assocRequest->ipv6CidrBlocks[0]);
+        $addedBlocks = ZenlayerCloud::zec()->AssociateSubnetIpv6CidrBlocks($assocRequest)->response->ipv6CidrBlocks;
+        self::assertInstanceOf(Models\SubnetIpv6CidrBlockInfo::class, $addedBlocks[0]);
+        self::assertFalse($addedBlocks[0]->isPrimary);
+        self::assertFalse($addedBlocks[0]->isDefaultPool);
+        self::assertSame(0, $addedBlocks[0]->usedIpv6Count);
+
+        $nic = ZenlayerCloud::zec()->DescribeNetworkInterfaces(new Models\DescribeNetworkInterfacesRequest)->response->dataSet[0];
+        self::assertInstanceOf(Models\NicIpv6CidrBlockInfo::class, $nic->ipv6CidrBlocks[0]);
+        self::assertSame('2001:db8::/96', $nic->ipv6CidrBlocks[0]->cidrBlock);
+        self::assertSame('2001:db8::/64', $nic->ipv6CidrBlocks[0]->subnetIpv6CidrBlock);
+
+        $subnet = ZenlayerCloud::zec()->DescribeSubnets(new Models\DescribeSubnetsRequest)->response->dataSet[0];
+        self::assertInstanceOf(Models\SubnetIpv6CidrBlockInfo::class, $subnet->ipv6CidrBlocks[0]);
+        self::assertTrue($subnet->ipv6CidrBlocks[0]->isPrimary);
+        self::assertInstanceOf(Models\Tags::class, $subnet->tags);
+        self::assertSame('web', $subnet->tags->tags[0]->value);
+    }
+
+    public function test_local_disk_fields_are_preserved_across_pricing_create_and_describe(): void
+    {
+        Http::fakeSequence()
+            ->push(['response' => ['localDiskPrices' => [['unitPrice' => 9.5]]]])
+            ->push(['response' => ['instances' => [['instanceId' => 'inst-1', 'diskIdSet' => ['disk-1'], 'localDiskIdSet' => ['ldisk-1']]]]])
+            ->push(['response' => ['dataSet' => [['instanceId' => 'inst-1', 'localDisks' => [[
+                'diskId' => 'ldisk-1', 'diskName' => 'nvme-0', 'diskSize' => 1600,
+                'diskCategory' => 'LOCAL_NVME_SSD', 'hostFailurePolicy' => 'DISCARD_DATA_AND_RECOVER',
+            ]]]]]])
+            ->push(['response' => ['dataSet' => [[
+                'diskId' => 'ldisk-1', 'diskType' => 'LOCAL',
+                'localDiskCategory' => 'LOCAL_NVME_SSD', 'hostFailurePolicy' => 'WAIT_FOR_DATA_RECOVERY',
+            ]]]]);
+
+        $localDiskPayload = [['diskSize' => 1600, 'diskAmount' => 2, 'diskCategory' => 'LOCAL_NVME_SSD', 'hostFailurePolicy' => 'DISCARD_DATA_AND_RECOVER']];
+
+        $priceReq = (new Models\InquiryPriceCreateInstanceRequest)->fromArray(['localDisks' => $localDiskPayload]);
+        self::assertInstanceOf(Models\LocalDisk::class, $priceReq->localDisks[0]);
+        $priceResp = ZenlayerCloud::zec()->InquiryPriceCreateInstance($priceReq);
+        self::assertInstanceOf(Models\PriceItem::class, $priceResp->response->localDiskPrices[0]);
+        self::assertSame(9.5, $priceResp->response->localDiskPrices[0]->unitPrice);
+
+        $createReq = (new Models\CreateZecInstancesRequest)->fromArray(['localDisks' => $localDiskPayload, 'dryRun' => false]);
+        $createResp = ZenlayerCloud::zec()->CreateZecInstances($createReq);
+        self::assertSame(['ldisk-1'], $createResp->response->instances[0]->localDiskIdSet);
+
+        $instance = ZenlayerCloud::zec()->DescribeInstances(new Models\DescribeInstancesRequest)->response->dataSet[0];
+        self::assertInstanceOf(Models\LocalDisk::class, $instance->localDisks[0]);
+        self::assertSame('ldisk-1', $instance->localDisks[0]->diskId);
+        self::assertSame(1600, $instance->localDisks[0]->diskSize);
+
+        $disk = ZenlayerCloud::zec()->DescribeDisks(new Models\DescribeDisksRequest)->response->dataSet[0];
+        self::assertSame('LOCAL_NVME_SSD', $disk->localDiskCategory);
+        self::assertSame('WAIT_FOR_DATA_RECOVERY', $disk->hostFailurePolicy);
+    }
+
+    /** @param array<string,mixed> $payload */
+    #[DataProvider('v0265RequestFieldProvider')]
+    public function test_v0265_added_request_fields_are_sent_without_overriding_server_defaults(string $action, array $payload): void
+    {
+        Http::fake(['*' => Http::response(['response' => (object) []], 200)]);
+        $class = 'ZenlayerCloud\\Laravel\\Zec\\V20250901\\Models\\'.$action.'Request';
+
+        ZenlayerCloud::zec()->{$action}((new $class)->fromArray($payload));
+
+        Http::assertSent(fn (Request $sent): bool => $sent->header('x-zc-action') === [$action]
+            && $sent->data() === $payload);
+        self::assertSame('{}', (new $class)->toJson());
+    }
+
+    /** @return array<string,array{string,array<string,mixed>}> */
+    public static function v0265RequestFieldProvider(): array
+    {
+        return [
+            'instance dryRun false' => ['CreateZecInstances', ['dryRun' => false]],
+            'EIP dryRun true' => ['CreateEips', ['dryRun' => true]],
+            'NAT gateway dryRun false' => ['CreateNatGateway', ['dryRun' => false]],
+            'IPv4 CIDRs anycast false' => ['DescribeCidrs', ['anycast' => false]],
+            'IPv6 CIDRs anycast true' => ['DescribeIpv6Cidrs', ['anycast' => true]],
+            'EIPs anycast false' => ['DescribeEips', ['anycast' => false]],
+            'BYOIP anycast item' => ['CreateByoip', ['byoipList' => [['cidrBlock' => '198.51.100.0/24', 'anycast' => true]]]],
+            'BYO ASN type filter' => ['DescribeByoAsns', ['type' => 'AUTHORIZED']],
+            'NIC IPv6 subnet and amount' => ['AssignNetworkInterfaceIpv6', ['nicId' => 'nic-1', 'subnetIpv6CidrBlock' => '2001:db8::/64', 'amount' => 3]],
+            'NIC IPv6 unassign single CIDR' => ['UnassignNetworkInterfaceIpv6', ['nicId' => 'nic-1', 'ipv6CidrBlock' => '2001:db8::/96']],
+            'cross-region bandwidth create tags' => ['CreateCrossRegionBandwidth', ['tags' => ['tags' => [['key' => 'env', 'value' => 'prod']]]]],
+            'cross-region bandwidth filter tags' => ['DescribeCrossRegionBandwidth', ['tagKeys' => ['env'], 'tags' => [['key' => 'env', 'value' => 'prod']]]],
+            'unmanaged egress IP filter tags' => ['DescribeUnmanagedEgressIps', ['tagKeys' => ['env'], 'tags' => [['key' => 'env', 'value' => 'prod']]]],
+            'subnet filter tags' => ['DescribeSubnets', ['tagKeys' => ['env'], 'tags' => [['key' => 'env', 'value' => 'prod']]]],
+            'create subnet tags' => ['CreateSubnet', ['tags' => ['tags' => [['key' => 'env', 'value' => 'prod']]]]],
+            'create subnets item tags' => ['CreateSubnets', ['subnets' => [['name' => 'sub-1', 'tags' => ['tags' => [['key' => 'env', 'value' => 'prod']]]]]]],
+            'DDoS fingerprint rule priority zero' => ['CreatePolicy', ['finger' => [['matchBytes' => '*', 'priority' => 0]]]],
+        ];
+    }
+
+    public function test_v0265_added_response_fields_are_preserved(): void
+    {
+        Http::fakeSequence()
+            ->push(['response' => ['dataSet' => [['cidrId' => 'cidr-v4', 'anycast' => false, 'advertiseStatus' => 'ADVERTISED']]]])
+            ->push(['response' => ['dataSet' => [['cidrId' => 'cidr-v6', 'anycast' => true, 'advertiseStatus' => 'WITHDRAWN']]]])
+            ->push(['response' => ['dataSet' => [['eipId' => 'eip-1', 'anycast' => false]]]])
+            ->push(['response' => ['dataSet' => [['crossRegionBandwidthId' => 'crb-1', 'tags' => ['tags' => [['key' => 'env', 'value' => 'prod']]]]]]])
+            ->push(['response' => ['dataSet' => [['unmanagedEgressIpId' => 'ueip-1', 'tags' => ['tags' => [['key' => 'env', 'value' => 'prod']]]]]]])
+            ->push(['response' => ['policyId' => 'pol-1', 'fingerPrintRules' => [['matchBytes' => '*', 'priority' => 0]], 'tags' => ['tags' => [['key' => 'env', 'value' => 'prod']]]]]);
+
+        $cidrV4 = ZenlayerCloud::zec()->DescribeCidrs(new Models\DescribeCidrsRequest)->response->dataSet[0];
+        self::assertFalse($cidrV4->anycast);
+        self::assertSame('ADVERTISED', $cidrV4->advertiseStatus);
+
+        $cidrV6 = ZenlayerCloud::zec()->DescribeIpv6Cidrs(new Models\DescribeIpv6CidrsRequest)->response->dataSet[0];
+        self::assertTrue($cidrV6->anycast);
+        self::assertSame('WITHDRAWN', $cidrV6->advertiseStatus);
+
+        $eip = ZenlayerCloud::zec()->DescribeEips(new Models\DescribeEipsRequest)->response->dataSet[0];
+        self::assertFalse($eip->anycast);
+
+        $crb = ZenlayerCloud::zec()->DescribeCrossRegionBandwidth(new Models\DescribeCrossRegionBandwidthRequest)->response->dataSet[0];
+        self::assertInstanceOf(Models\Tags::class, $crb->tags);
+        self::assertSame('prod', $crb->tags->tags[0]->value);
+
+        $ueip = ZenlayerCloud::zec()->DescribeUnmanagedEgressIps(new Models\DescribeUnmanagedEgressIpsRequest)->response->dataSet[0];
+        self::assertInstanceOf(Models\Tags::class, $ueip->tags);
+        self::assertSame('prod', $ueip->tags->tags[0]->value);
+
+        $policy = ZenlayerCloud::zec()->DescribePolicyDetail(new Models\DescribePolicyDetailRequest)->response;
+        self::assertSame(0, $policy->fingerPrintRules[0]->priority);
+        self::assertInstanceOf(Models\Tags::class, $policy->tags);
+        self::assertSame('prod', $policy->tags->tags[0]->value);
+    }
+
+    public function test_dry_run_empty_order_responses_and_deprecated_instance_options_preserve_wire_contract(): void
+    {
+        Http::fakeSequence()
+            ->push(['response' => ['requestId' => 'r-inst', 'instanceIdSet' => [], 'instances' => []]])
+            ->push(['response' => ['requestId' => 'r-eip', 'eipIds' => []]])
+            ->push(['response' => ['requestId' => 'r-nat']]);
+
+        $instReq = (new Models\CreateZecInstancesRequest)->fromArray([
+            'dryRun' => true,
+            'instanceOptions' => ['nestedVirtualization' => false],
+        ]);
+        self::assertInstanceOf(Models\InstanceOptions::class, $instReq->instanceOptions);
+        self::assertFalse($instReq->instanceOptions->nestedVirtualization);
+        $instResp = ZenlayerCloud::zec()->CreateZecInstances($instReq);
+        self::assertNull($instResp->response->orderNumber);
+        self::assertSame([], $instResp->response->instanceIdSet);
+        self::assertSame([], $instResp->response->instances);
+
+        $eipResp = ZenlayerCloud::zec()->CreateEips((new Models\CreateEipsRequest)->fromArray(['dryRun' => true]));
+        self::assertNull($eipResp->response->orderNumber);
+        self::assertSame([], $eipResp->response->eipIds);
+
+        $natResp = ZenlayerCloud::zec()->CreateNatGateway((new Models\CreateNatGatewayRequest)->fromArray(['dryRun' => true]));
+        self::assertNull($natResp->response->orderNumber);
+        self::assertNull($natResp->response->natGatewayId);
+
+        Http::assertSent(fn (Request $sent): bool => $sent->header('x-zc-action') === ['CreateZecInstances']
+            && $sent->data() === ['instanceOptions' => ['nestedVirtualization' => false], 'dryRun' => true]);
+    }
+
+    public function test_v0265_list_fields_reject_malformed_element_types(): void
+    {
+        Http::fake();
+
+        $invalidScalar = new Models\DescribeInstanceTypeNetworkLimitsRequest;
+        $invalidScalar->instanceTypes = [123]; // @phpstan-ignore assign.propertyType
+        try {
+            ZenlayerCloud::zec()->DescribeInstanceTypeNetworkLimits($invalidScalar);
+            self::fail('Expected invalid scalar list element to throw.');
+        } catch (ZenlayerCloudSdkException $e) {
+            self::assertSame(ZenlayerCloudSdkException::ERR_INVALID_REQUEST, $e->errorCode);
+        }
+
+        $invalidModel = new Models\AssociateSubnetIpv6CidrBlocksRequest;
+        $invalidModel->ipv6CidrBlocks = ['not-a-model']; // @phpstan-ignore assign.propertyType
+        try {
+            ZenlayerCloud::zec()->AssociateSubnetIpv6CidrBlocks($invalidModel);
+            self::fail('Expected invalid nested model list element to throw.');
+        } catch (ZenlayerCloudSdkException $e) {
+            self::assertSame(ZenlayerCloudSdkException::ERR_INVALID_REQUEST, $e->errorCode);
+        }
+
+        Http::assertNothingSent();
+    }
 }

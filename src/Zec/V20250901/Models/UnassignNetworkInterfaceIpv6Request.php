@@ -22,4 +22,11 @@ class UnassignNetworkInterfaceIpv6Request extends AbstractModel
      * 可通过调用 **DescribeNetworkInterfaces** 获取。
      */
     public ?string $nicId = null;
+
+    /**
+     * Ipv6CidrBlock 要删除的网卡IPv6 CIDR。
+     * 不指定时删除网卡全部IPv6（堆栈类型为`IPv4_IPv6`的网卡随之降级为`IPv4`）；堆栈类型为`IPv6`的网卡必须指定，且不支持删除最后一个IPv6。
+     * 可通过调用 **DescribeNetworkInterfaces** 的`ipv6CidrBlocks`获取。
+     */
+    public ?string $ipv6CidrBlock = null;
 }

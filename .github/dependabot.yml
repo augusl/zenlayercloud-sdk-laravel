@@ -15,7 +15,6 @@ updates:
           - "phpunit/*"
           - "phpstan/*"
           - "laravel/pint"
-          - "mockery/*"
 
   - package-ecosystem: github-actions
     directory: "/"

@@ -93,6 +93,12 @@ class EipInfo extends AbstractModel
     public ?string $cidrId = null;
 
     /**
+     * Anycast 是否为Anycast IP。
+     * 取所属CIDR地址段的标记，不来自CIDR的EIP为false。
+     */
+    public ?bool $anycast = null;
+
+    /**
      * Deprecated: NicId 已废弃，请不要使用。
      * NicId EIP关联的网卡ID。
      * 该字段已废弃，请使用`associatedId`字段。

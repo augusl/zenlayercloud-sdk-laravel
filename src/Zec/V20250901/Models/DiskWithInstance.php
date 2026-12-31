@@ -24,13 +24,23 @@ class DiskWithInstance extends AbstractModel
 
     /**
      * DiskIdSet 随机器创建的数据盘ID集合。
+     * 不包含本地盘。
      *
      * @var list<string>|null
      */
     public ?array $diskIdSet = null;
 
+    /**
+     * LocalDiskIdSet 随机器创建的本地盘ID集合。
+     * 如果请求中没有指定本地盘，返回空数组。
+     *
+     * @var list<string>|null
+     */
+    public ?array $localDiskIdSet = null;
+
     /** @var array<string,'string'|'int'|'float'|'bool'> */
     protected static array $_scalarArrayTypeMap = [
         'diskIdSet' => 'string',
+        'localDiskIdSet' => 'string',
     ];
 }

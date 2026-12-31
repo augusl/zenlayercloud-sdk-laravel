@@ -63,6 +63,12 @@ class CreateNatGatewayRequest extends AbstractModel
      */
     public ?TagAssociation $tags = null;
 
+    /**
+     * DryRun 是否只预检本次请求。
+     * 为`true`时只做受理校验（VPC、子网、安全组、配额等），不创建NAT网关、不产生订单；校验不通过时返回对应错误码，通过时`orderNumber`与`natGatewayId`为空。
+     */
+    public ?bool $dryRun = null;
+
     /** @var array<string,'string'|'int'|'float'|'bool'> */
     protected static array $_scalarArrayTypeMap = [
         'subnetIds' => 'string',

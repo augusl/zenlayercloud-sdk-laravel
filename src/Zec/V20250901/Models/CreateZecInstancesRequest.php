@@ -97,6 +97,17 @@ class CreateZecInstancesRequest extends AbstractModel
     public ?array $dataDisks = null;
 
     /**
+     * LocalDisks 实例本地盘配置信息。
+     * 若不指定该参数，则不购买本地盘。
+     * 本地盘只能在创建实例时购买，随实例删除而删除，不支持卸载、扩容和快照。
+     * 列表中每一项对应一种规格，可通过`diskAmount`指定同规格的数量。
+     * 可售规格可通过调用 **DescribeLocalDiskSpecs** 获取，本地盘数量与容量计入团队的云盘配额。
+     *
+     * @var list<LocalDisk>|null
+     */
+    public ?array $localDisks = null;
+
+    /**
      * SecurityGroupId 要配置在实例主网卡的安全组ID。
      * 目前只能关联1个安全组。
      * 如果未指定，会默认用VPC关联的安全组。
@@ -199,6 +210,7 @@ class CreateZecInstancesRequest extends AbstractModel
     /**
      * ClusterId 公网IPv4/IPv6加入的共享带宽包ID。
      * 当网络计费方式是共享带宽包计费(`BandwidthCluster`)时需要指定。
+     * 新建公网IPv4时，须为本账号下的共享带宽包，且其城市与线路须与实例所在节点及公网IPv4的线路类型(`networkLineType`)一致。
      */
     public ?string $clusterId = null;
 
@@ -237,9 +249,17 @@ class CreateZecInstancesRequest extends AbstractModel
      */
     public ?InstanceOptions $instanceOptions = null;
 
+    /**
+     * DryRun 是否只预检本次请求。
+     * 为`true`时只做受理校验（规格、镜像、子网余量、磁盘、配额、带宽、共享带宽包、库存等），不创建实例、不产生订单；校验不通过时返回对应错误码，通过时`orderNumber`为空、`instanceIdSet`与`instances`为空列表。
+     * 库存在预检之后仍可能被占用，实际创建时仍可能因库存不足失败。
+     */
+    public ?bool $dryRun = null;
+
     /** @var array<string,class-string<AbstractModel>> */
     protected static array $_typeMap = [
         'dataDisks' => DataDisk::class,
+        'localDisks' => LocalDisk::class,
     ];
 
     /** @var array<string,'string'|'int'|'float'|'bool'> */

@@ -47,4 +47,11 @@ class ByoipCreateItem extends AbstractModel
      * 默认为CIDR的掩码长度。
      */
     public ?int $subnetMaskLength = null;
+
+    /**
+     * Anycast 是否以Anycast IP方式宣告。
+     * 开启后同一地址段可在多个区域分别宣告。
+     * 默认为false。
+     */
+    public ?bool $anycast = null;
 }

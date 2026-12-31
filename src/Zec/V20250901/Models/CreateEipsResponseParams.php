@@ -21,6 +21,7 @@ class CreateEipsResponseParams extends AbstractModel
 
     /**
      * EipIds 创建的弹性公网IP ID列表。
+     * `dryRun`为`true`时为空列表。
      *
      * @var list<string>|null
      */
@@ -28,6 +29,7 @@ class CreateEipsResponseParams extends AbstractModel
 
     /**
      * OrderNumber 本次创建的订单编号。
+     * `dryRun`为`true`时为空。
      */
     public ?string $orderNumber = null;
 

@@ -43,7 +43,9 @@ class SubnetInfo extends AbstractModel
     public ?string $gatewayIpAddress = null;
 
     /**
-     * Ipv6CidrBlock 子网的IPv6 CIDR地址段。当IP堆栈类型不包含IPv6时为null。
+     * Ipv6CidrBlock 子网主IPv6网段。
+     * 全部网段见`ipv6CidrBlocks`。
+     * 当IP堆栈类型不包含IPv6时为null。
      */
     public ?string $ipv6CidrBlock = null;
 
@@ -101,4 +103,23 @@ class SubnetInfo extends AbstractModel
      * Ipv6MaskLength 分配给虚拟机的IPv6前缀长度。当IP堆栈类型不包含IPv6时为null。
      */
     public ?int $ipv6MaskLength = null;
+
+    /**
+     * Ipv6CidrBlocks 子网的全部IPv6网段。
+     * `ipv6CidrBlock`、`ipv6GatewayIpAddress`、`ipv6MaskLength`取其中主网段的值。
+     * 当IP堆栈类型不包含IPv6时为空列表。
+     *
+     * @var list<SubnetIpv6CidrBlockInfo>|null
+     */
+    public ?array $ipv6CidrBlocks = null;
+
+    /**
+     * Tags 子网关联的标签。
+     */
+    public ?Tags $tags = null;
+
+    /** @var array<string,class-string<AbstractModel>> */
+    protected static array $_typeMap = [
+        'ipv6CidrBlocks' => SubnetIpv6CidrBlockInfo::class,
+    ];
 }

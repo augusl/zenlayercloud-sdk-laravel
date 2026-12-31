@@ -61,7 +61,7 @@ class DdosFingerprintRule extends AbstractModel
 
     /**
      * MatchBytes 检测载荷。
-     * 不含0x的16进制 小写 补足2位。
+     * 不含0x的16进制 小写 补足2位；填 * 表示匹配任意载荷。
      */
     public ?string $matchBytes = null;
 
@@ -69,4 +69,10 @@ class DdosFingerprintRule extends AbstractModel
      * Action 设置指纹匹配后的动作。
      */
     public ?string $action = null;
+
+    /**
+     * Priority 指纹规则优先级。
+     * 取值范围：0~65535，值越小优先级越高。
+     */
+    public ?int $priority = null;
 }

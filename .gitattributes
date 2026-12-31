@@ -12,15 +12,15 @@ phpstan.neon           export-ignore
 phpunit.xml            export-ignore
 pint.json              export-ignore
 
-# Directories (patterns must end with /** to recurse)
-.github/**             export-ignore
-.phpunit.cache/**      export-ignore
-bin/**                 export-ignore
-build/**               export-ignore
-coverage/**            export-ignore
-examples/**            export-ignore
-tests/**               export-ignore
-vendor/**              export-ignore
+# Directories (omit /** so git archive drops the directory itself, not just its files)
+/.github               export-ignore
+/.phpunit.cache        export-ignore
+/bin                   export-ignore
+/build                 export-ignore
+/coverage              export-ignore
+/examples              export-ignore
+/tests                 export-ignore
+/vendor                export-ignore
 
 # Linguist hints — keep generated code out of GitHub stats so the language
 # breakdown reflects what humans actually maintain.

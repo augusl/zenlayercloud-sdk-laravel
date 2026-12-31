@@ -51,6 +51,11 @@ class DescribeCidrsRequest extends AbstractModel
     public ?int $asn = null;
 
     /**
+     * Anycast 根据是否为Anycast IP进行过滤。
+     */
+    public ?bool $anycast = null;
+
+    /**
      * ResourceGroupId 根据资源组ID进行过滤。
      */
     public ?string $resourceGroupId = null;

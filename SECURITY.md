@@ -2,9 +2,10 @@
 
 ## Supported versions
 
-| Version  | Supported |
-|----------|-----------|
-| `0.1.x`  | ✅        |
+| Version        | Supported |
+|----------------|-----------|
+| Latest `0.x`   | ✅        |
+| Older releases | ❌        |
 
 ## Reporting a vulnerability
 

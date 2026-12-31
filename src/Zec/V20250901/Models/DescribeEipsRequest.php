@@ -100,6 +100,11 @@ class DescribeEipsRequest extends AbstractModel
     public ?array $cidrIds = null;
 
     /**
+     * Anycast 按照EIP是否为Anycast IP过滤。
+     */
+    public ?bool $anycast = null;
+
+    /**
      * ResourceGroupId 按照EIP所属的资源组ID过滤。
      */
     public ?string $resourceGroupId = null;

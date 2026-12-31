@@ -83,4 +83,9 @@ class CrossRegionBandwidthInfo extends AbstractModel
      * ResourceGroupName VPC跨区域带宽的所属资源组的名称。
      */
     public ?string $resourceGroupName = null;
+
+    /**
+     * Tags VPC跨区域带宽关联的标签。
+     */
+    public ?Tags $tags = null;
 }

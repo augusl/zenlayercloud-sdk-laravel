@@ -117,6 +117,17 @@ class CidrInfo extends AbstractModel
     public ?int $asn = null;
 
     /**
+     * Anycast 是否为Anycast IP。
+     */
+    public ?bool $anycast = null;
+
+    /**
+     * AdvertiseStatus 地址块在所在地域的宣告状态。
+     * 仅当CIDR来源为BYOIP且已创建成功时存在，创建中或创建失败时不返回。
+     */
+    public ?string $advertiseStatus = null;
+
+    /**
      * Tags 该CIDR地址段关联的标签。
      */
     public ?Tags $tags = null;

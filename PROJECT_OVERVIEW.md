@@ -11,8 +11,8 @@ aligned with Zenlayer's official Go and Python SDKs.
 |---------|-------------|--------:|-------:|
 | Virtual Machine (VM) | `2026-04-01` | 62 | 213 |
 | IP Transit (IPT) | `2024-09-01` | 12 | 61 |
-| Elastic Compute (ZEC) | `2025-09-01` | 250 | 856 |
-| **Total** | | **324** | **1,130** |
+| Elastic Compute (ZEC) | `2025-09-01` | 259 | 889 |
+| **Total** | | **333** | **1,163** |
 
 Only the latest VM, IPT, and ZEC versions are shipped. Other Zenlayer services
 and older API versions are deliberately out of scope. Exact upstream revisions

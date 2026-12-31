@@ -22,9 +22,9 @@ ServiceProvider 与 Facade、可发布的连接配置、基于 `Illuminate\Http\
 
 - **虚拟机 (VM)** — API 版本 `2026-04-01`，共 62 个 Action。
 - **IP Transit (IPT)** — API 版本 `2024-09-01`，共 12 个 Action。
-- **弹性算力 (ZEC)** — API 版本 `2025-09-01`，共 250 个 Action。
+- **弹性算力 (ZEC)** — API 版本 `2025-09-01`，共 259 个 Action。
 
-当前生成代码合计包含 324 个 Action、1,130 个模型类。上游版本与已知文档差异记录在
+当前生成代码合计包含 333 个 Action、1,163 个模型类。上游版本与已知文档差异记录在
 [UPSTREAM.md](UPSTREAM.md)。
 
 官方 SDK 已将全部 12 个 IPT Action 标记为弃用，推荐迁往 SDN Internet。

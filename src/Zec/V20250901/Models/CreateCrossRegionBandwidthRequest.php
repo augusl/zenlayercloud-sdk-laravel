@@ -65,4 +65,10 @@ class CreateCrossRegionBandwidthRequest extends AbstractModel
      * 当且仅当internetChargeType为`ByInstanceBandwidth95`时此字段必填。
      */
     public ?int $bandwidthCap = null;
+
+    /**
+     * Tags 创建VPC跨区域带宽时关联的标签。
+     * 注意：·关联`标签键`不能重复。
+     */
+    public ?TagAssociation $tags = null;
 }

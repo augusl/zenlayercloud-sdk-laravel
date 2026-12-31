@@ -81,10 +81,19 @@ class InstanceInfo extends AbstractModel
 
     /**
      * DataDisks 实例上挂载的数据盘信息。
+     * 不包含本地盘，本地盘见`localDisks`。
      *
      * @var list<DataDisk>|null
      */
     public ?array $dataDisks = null;
+
+    /**
+     * LocalDisks 实例上的本地盘信息。
+     * 本地盘随实例创建和删除，不支持卸载、扩容和快照。
+     *
+     * @var list<LocalDisk>|null
+     */
+    public ?array $localDisks = null;
 
     /**
      * PublicIpAddresses 实例上公网IPv4列表。
@@ -182,6 +191,7 @@ class InstanceInfo extends AbstractModel
     /** @var array<string,class-string<AbstractModel>> */
     protected static array $_typeMap = [
         'dataDisks' => DataDisk::class,
+        'localDisks' => LocalDisk::class,
         'nics' => NicInfo::class,
     ];
 

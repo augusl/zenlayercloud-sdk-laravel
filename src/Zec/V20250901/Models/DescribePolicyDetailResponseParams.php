@@ -101,6 +101,11 @@ class DescribePolicyDetailResponseParams extends AbstractModel
      */
     public ?array $fingerPrintRules = null;
 
+    /**
+     * Tags 防护策略关联的标签。
+     */
+    public ?Tags $tags = null;
+
     /** @var array<string,class-string<AbstractModel>> */
     protected static array $_typeMap = [
         'ports' => DdosPolicyPort::class,

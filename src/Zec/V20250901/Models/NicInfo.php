@@ -79,6 +79,15 @@ class NicInfo extends AbstractModel
     public ?string $ipv6Cidr = null;
 
     /**
+     * Ipv6CidrBlocks 网卡上的全部IPv6 CIDR。
+     * `primaryIpv6`、`ipv6Cidr`取其中第一个的值。
+     * 如果堆栈类型是V4,该值为空列表。
+     *
+     * @var list<NicIpv6CidrBlockInfo>|null
+     */
+    public ?array $ipv6CidrBlocks = null;
+
+    /**
      * SecondaryIpv4s 网卡上的辅助IPv4地址。
      *
      * @var list<string>|null
@@ -129,6 +138,11 @@ class NicInfo extends AbstractModel
      * Tags 该网卡关联的标签。
      */
     public ?Tags $tags = null;
+
+    /** @var array<string,class-string<AbstractModel>> */
+    protected static array $_typeMap = [
+        'ipv6CidrBlocks' => NicIpv6CidrBlockInfo::class,
+    ];
 
     /** @var array<string,'string'|'int'|'float'|'bool'> */
     protected static array $_scalarArrayTypeMap = [

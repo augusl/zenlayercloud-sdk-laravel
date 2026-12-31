@@ -49,8 +49,21 @@ class DiskInfo extends AbstractModel
 
     /**
      * DiskCategory 云盘的类别。
+     * 本地盘（`diskType`为`LOCAL`）不返回该字段，种类见`localDiskCategory`。
      */
     public ?string $diskCategory = null;
+
+    /**
+     * LocalDiskCategory 本地盘种类。
+     * 仅本地盘（`diskType`为`LOCAL`）返回。
+     */
+    public ?string $localDiskCategory = null;
+
+    /**
+     * HostFailurePolicy 本地盘的灾难处理策略。
+     * 仅本地盘（`diskType`为`LOCAL`）返回。
+     */
+    public ?string $hostFailurePolicy = null;
 
     /**
      * DiskSize 云盘的大小。

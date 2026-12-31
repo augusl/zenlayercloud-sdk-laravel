@@ -23,9 +23,9 @@ The package currently covers these Compute and Networking services:
 
 - **Virtual Machine (VM)** — API version `2026-04-01`, 62 actions.
 - **IP Transit (IPT)** — API version `2024-09-01`, 12 actions.
-- **Elastic Compute (ZEC)** — API version `2025-09-01`, 250 actions.
+- **Elastic Compute (ZEC)** — API version `2025-09-01`, 259 actions.
 
-The generated surface contains 324 Actions and 1,130 model classes in total.
+The generated surface contains 333 Actions and 1,163 model classes in total.
 Its upstream source and known documentation differences are recorded in
 [UPSTREAM.md](UPSTREAM.md).
 

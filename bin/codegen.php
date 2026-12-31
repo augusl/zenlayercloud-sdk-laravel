@@ -679,7 +679,7 @@ $jobs = [
         'outClient' => ROOT.'/src/Vm/V20260401/VmClient.php',
         'outModels' => ROOT.'/src/Vm/V20260401/Models',
         'description' => 'Zenlayer Cloud Virtual Machine (VM)',
-        'referenceUrl' => 'https://docs.console.zenlayer.com/api-reference/legacy/vm/overview',
+        'referenceUrl' => 'https://docs.console.zenlayer.com/api-reference/legacy/vm',
     ],
     [
         'modelsSrc' => $schemaSrc.'/ipt20240901/models.go',
@@ -691,7 +691,7 @@ $jobs = [
         'outClient' => ROOT.'/src/Ipt/V20240901/IptClient.php',
         'outModels' => ROOT.'/src/Ipt/V20240901/Models',
         'description' => 'Zenlayer Cloud IP Transit (IPT)',
-        'referenceUrl' => 'https://github.com/zenlayer/zenlayercloud-sdk-go/tree/v0.2.59/zenlayercloud/ipt20240901',
+        'referenceUrl' => 'https://github.com/zenlayer/zenlayercloud-sdk-go/tree/v0.2.65/zenlayercloud/ipt20240901',
     ],
     [
         'modelsSrc' => $schemaSrc.'/zec20250901/models.go',

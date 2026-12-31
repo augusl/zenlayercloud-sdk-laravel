@@ -36,6 +36,11 @@ class DescribeByoAsnsRequest extends AbstractModel
     public ?string $status = null;
 
     /**
+     * Type 根据来源类型进行过滤。
+     */
+    public ?string $type = null;
+
+    /**
      * ResourceGroupId 根据资源组ID进行过滤。
      */
     public ?string $resourceGroupId = null;

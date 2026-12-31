@@ -16,7 +16,7 @@ use ZenlayerCloud\Laravel\Common\AbstractClient;
  * Zenlayer Cloud IP Transit (IPT) client (API version 2024-09-01).
  *
  * Each public method maps 1:1 to an official Action name. The official service
- * reference is at https://github.com/zenlayer/zenlayercloud-sdk-go/tree/v0.2.59/zenlayercloud/ipt20240901;
+ * reference is at https://github.com/zenlayer/zenlayercloud-sdk-go/tree/v0.2.65/zenlayercloud/ipt20240901;
  * UPSTREAM.md records any Action currently present only in the official SDKs.
  * Method names remain PascalCase so the protocol mapping is unambiguous.
  *

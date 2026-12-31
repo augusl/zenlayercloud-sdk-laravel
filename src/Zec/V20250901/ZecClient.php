@@ -259,6 +259,14 @@ class ZecClient extends AbstractClient
     }
 
     /**
+     * 查询实例规格最多可绑定的网卡数量，以及每块网卡最多可分配的内网 IPv4 地址数量。
+     */
+    public function DescribeInstanceTypeNetworkLimits(#[\SensitiveParameter] Models\DescribeInstanceTypeNetworkLimitsRequest $request): Models\DescribeInstanceTypeNetworkLimitsResponse
+    {
+        return $this->call('DescribeInstanceTypeNetworkLimits', $request, Models\DescribeInstanceTypeNetworkLimitsResponse::class);
+    }
+
+    /**
      * 查询某节点支持的镜像列表。
      */
     public function DescribeImages(#[\SensitiveParameter] Models\DescribeImagesRequest $request): Models\DescribeImagesResponse
@@ -320,6 +328,14 @@ class ZecClient extends AbstractClient
     public function DescribeImageCopyProgress(#[\SensitiveParameter] Models\DescribeImageCopyProgressRequest $request): Models\DescribeImageCopyProgressResponse
     {
         return $this->call('DescribeImageCopyProgress', $request, Models\DescribeImageCopyProgressResponse::class);
+    }
+
+    /**
+     * 通过镜像文件下载链接导入自定义镜像，导入完成后自动分发到指定节点。
+     */
+    public function ImportImage(#[\SensitiveParameter] Models\ImportImageRequest $request): Models\ImportImageResponse
+    {
+        return $this->call('ImportImage', $request, Models\ImportImageResponse::class);
     }
 
     /**
@@ -432,6 +448,14 @@ class ZecClient extends AbstractClient
     public function InquiryPriceResizeDisk(#[\SensitiveParameter] Models\InquiryPriceResizeDiskRequest $request): Models\InquiryPriceResizeDiskResponse
     {
         return $this->call('InquiryPriceResizeDisk', $request, Models\InquiryPriceResizeDiskResponse::class);
+    }
+
+    /**
+     * 查询指定可用区可售的本地盘规格。本地盘只能在创建实例时购买，按固定容量档位售卖。
+     */
+    public function DescribeLocalDiskSpecs(#[\SensitiveParameter] Models\DescribeLocalDiskSpecsRequest $request): Models\DescribeLocalDiskSpecsResponse
+    {
+        return $this->call('DescribeLocalDiskSpecs', $request, Models\DescribeLocalDiskSpecsResponse::class);
     }
 
     /**
@@ -747,7 +771,7 @@ class ZecClient extends AbstractClient
     }
 
     /**
-     * 提交自带IP段（BYOIP）创建CIDR。返回RPKI/IRR校验失败列表。
+     * 提交自带IP段（BYOIP）创建CIDR。返回RPKI校验失败列表。
      */
     public function CreateByoip(#[\SensitiveParameter] Models\CreateByoipRequest $request): Models\CreateByoipResponse
     {
@@ -816,6 +840,38 @@ class ZecClient extends AbstractClient
     public function DescribeByoipRegionAvailability(#[\SensitiveParameter] Models\DescribeByoipRegionAvailabilityRequest $request): Models\DescribeByoipRegionAvailabilityResponse
     {
         return $this->call('DescribeByoipRegionAvailability', $request, Models\DescribeByoipRegionAvailabilityResponse::class);
+    }
+
+    /**
+     * 撤销BYOIP IPv4 CIDR地址块在所在地域的宣告。
+     */
+    public function WithdrawCidrAdvertisement(#[\SensitiveParameter] Models\WithdrawCidrAdvertisementRequest $request): Models\WithdrawCidrAdvertisementResponse
+    {
+        return $this->call('WithdrawCidrAdvertisement', $request, Models\WithdrawCidrAdvertisementResponse::class);
+    }
+
+    /**
+     * 恢复BYOIP IPv4 CIDR地址块在所在地域的宣告。
+     */
+    public function ResumeCidrAdvertisement(#[\SensitiveParameter] Models\ResumeCidrAdvertisementRequest $request): Models\ResumeCidrAdvertisementResponse
+    {
+        return $this->call('ResumeCidrAdvertisement', $request, Models\ResumeCidrAdvertisementResponse::class);
+    }
+
+    /**
+     * 撤销BYOIP IPv6 CIDR地址块在所在地域的宣告。
+     */
+    public function WithdrawIpv6CidrAdvertisement(#[\SensitiveParameter] Models\WithdrawIpv6CidrAdvertisementRequest $request): Models\WithdrawIpv6CidrAdvertisementResponse
+    {
+        return $this->call('WithdrawIpv6CidrAdvertisement', $request, Models\WithdrawIpv6CidrAdvertisementResponse::class);
+    }
+
+    /**
+     * 恢复BYOIP IPv6 CIDR地址块在所在地域的宣告。
+     */
+    public function ResumeIpv6CidrAdvertisement(#[\SensitiveParameter] Models\ResumeIpv6CidrAdvertisementRequest $request): Models\ResumeIpv6CidrAdvertisementResponse
+    {
+        return $this->call('ResumeIpv6CidrAdvertisement', $request, Models\ResumeIpv6CidrAdvertisementResponse::class);
     }
 
     /**
@@ -1528,6 +1584,22 @@ class ZecClient extends AbstractClient
     public function UnassociateVpcCidrBlock(#[\SensitiveParameter] Models\UnassociateVpcCidrBlockRequest $request): Models\UnassociateVpcCidrBlockResponse
     {
         return $this->call('UnassociateVpcCidrBlock', $request, Models\UnassociateVpcCidrBlockResponse::class);
+    }
+
+    /**
+     * 为公网IPv6子网添加一个或多个IPv6网段。
+     */
+    public function AssociateSubnetIpv6CidrBlocks(#[\SensitiveParameter] Models\AssociateSubnetIpv6CidrBlocksRequest $request): Models\AssociateSubnetIpv6CidrBlocksResponse
+    {
+        return $this->call('AssociateSubnetIpv6CidrBlocks', $request, Models\AssociateSubnetIpv6CidrBlocksResponse::class);
+    }
+
+    /**
+     * 释放子网的一个IPv6网段。
+     */
+    public function UnassociateSubnetIpv6CidrBlock(#[\SensitiveParameter] Models\UnassociateSubnetIpv6CidrBlockRequest $request): Models\UnassociateSubnetIpv6CidrBlockResponse
+    {
+        return $this->call('UnassociateSubnetIpv6CidrBlock', $request, Models\UnassociateSubnetIpv6CidrBlockResponse::class);
     }
 
     /**

@@ -80,9 +80,18 @@ class InquiryPriceCreateInstanceResponseParams extends AbstractModel
      */
     public ?array $dataDiskPrices = null;
 
+    /**
+     * LocalDiskPrices 本地盘的价格明细，与请求中的`localDisks`按顺序一一对应。
+     * 仅当请求指定`localDisks`时返回。
+     *
+     * @var list<PriceItem>|null
+     */
+    public ?array $localDiskPrices = null;
+
     /** @var array<string,class-string<AbstractModel>> */
     protected static array $_typeMap = [
         'ipv4BandwidthPrices' => BandwidthPriceResponseItem::class,
         'dataDiskPrices' => PriceItem::class,
+        'localDiskPrices' => PriceItem::class,
     ];
 }

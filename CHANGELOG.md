@@ -8,6 +8,15 @@ All notable changes to this project are documented here. This project follows
 
 ### Added
 
+- Nine ZEC Actions for instance-type network limits, custom image import,
+  local disk specs, BYOIP IPv4/IPv6 CIDR advertisement withdraw/resume, and
+  multi-IPv6 subnet CIDR association/unassociation, with 33 models, from
+  Go `v0.2.65` / Python `2.0.84`.
+- Thirty-nine fields across existing ZEC models for local disks, `dryRun`
+  preflight checks (`CreateZecInstances`, `CreateEips`, `CreateNatGateway`),
+  Anycast and BYOIP advertisement status, multi-IPv6 subnet/NIC CIDRs,
+  resource tagging on cross-region bandwidths/unmanaged egress IPs/subnets/DDoS
+  policies, DDoS fingerprint rule priorities, and BYO ASN type filtering.
 - Eleven ZEC Actions for vNIC cross-account permissions, IPv6 CIDR purchase
   and pricing, BYOIP region availability, batch EIP block thresholds, and NAT
   new-connection monitoring, with 42 models, from Go `v0.2.59` / Python `2.0.79`.
@@ -48,6 +57,10 @@ All notable changes to this project are documented here. This project follows
 
 ### Changed
 
+- Synchronized to 333 Actions / 1,163 models from Go `v0.2.65` / Python
+  `2.0.84` without changing API versions, runtime behavior, or package
+  dependencies, and carried upstream deprecation for
+  `InstanceOptions.nestedVirtualization` into PHPDoc `@deprecated`.
 - Synchronized to 324 Actions / 1,130 models without changing API versions or
   package dependencies. All 12 legacy IPT Actions retain their original
   routes and now carry the official SDN Internet deprecation/migration notices.

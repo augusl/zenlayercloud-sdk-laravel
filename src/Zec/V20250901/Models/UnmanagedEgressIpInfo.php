@@ -67,4 +67,9 @@ class UnmanagedEgressIpInfo extends AbstractModel
      * CreateTime 创建时间。
      */
     public ?string $createTime = null;
+
+    /**
+     * Tags 非托管出口IP关联的标签。
+     */
+    public ?Tags $tags = null;
 }

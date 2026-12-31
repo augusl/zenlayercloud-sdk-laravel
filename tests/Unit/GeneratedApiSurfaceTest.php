@@ -239,6 +239,16 @@ final class GeneratedApiSurfaceTest extends TestCase
         }
     }
 
+    public function test_deprecated_instance_options_field_preserves_annotation(): void
+    {
+        $doc = (new ReflectionClass(Models\InstanceOptions::class))
+            ->getProperty('nestedVirtualization')
+            ->getDocComment();
+
+        self::assertIsString($doc);
+        self::assertStringContainsString('@deprecated', $doc);
+    }
+
     /** @return array<string,array{class-string,int,list<string>}> */
     public static function serviceProvider(): array
     {
@@ -251,7 +261,16 @@ final class GeneratedApiSurfaceTest extends TestCase
                 'DescribeIPTransits',
                 'ModifyIPTransitConfig',
             ]],
-            'ZEC 20250901' => [ZecClient::class, 250, [
+            'ZEC 20250901' => [ZecClient::class, 259, [
+                'DescribeInstanceTypeNetworkLimits',
+                'ImportImage',
+                'DescribeLocalDiskSpecs',
+                'WithdrawCidrAdvertisement',
+                'ResumeCidrAdvertisement',
+                'WithdrawIpv6CidrAdvertisement',
+                'ResumeIpv6CidrAdvertisement',
+                'AssociateSubnetIpv6CidrBlocks',
+                'UnassociateSubnetIpv6CidrBlock',
                 'CreateNetworkInterfacePermission',
                 'DescribeNetworkInterfacePermissions',
                 'DeleteNetworkInterfacePermission',
@@ -309,7 +328,7 @@ final class GeneratedApiSurfaceTest extends TestCase
             'ZEC models' => [
                 dirname(__DIR__, 2).'/src/Zec/V20250901/Models',
                 'ZenlayerCloud\\Laravel\\Zec\\V20250901\\Models',
-                856,
+                889,
             ],
         ];
     }

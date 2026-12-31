@@ -66,8 +66,30 @@ class DescribeCrossRegionBandwidthRequest extends AbstractModel
      */
     public ?string $resourceGroupId = null;
 
+    /**
+     * TagKeys 根据标签键进行搜索。
+     * 最长不得超过20个标签键。
+     *
+     * @var list<string>|null
+     */
+    public ?array $tagKeys = null;
+
+    /**
+     * Tags 根据标签进行搜索。
+     * 最长不得超过20个标签。
+     *
+     * @var list<Tag>|null
+     */
+    public ?array $tags = null;
+
+    /** @var array<string,class-string<AbstractModel>> */
+    protected static array $_typeMap = [
+        'tags' => Tag::class,
+    ];
+
     /** @var array<string,'string'|'int'|'float'|'bool'> */
     protected static array $_scalarArrayTypeMap = [
         'crossRegionBandwidthIds' => 'string',
+        'tagKeys' => 'string',
     ];
 }

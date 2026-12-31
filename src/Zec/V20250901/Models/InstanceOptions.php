@@ -18,8 +18,11 @@ use ZenlayerCloud\Laravel\Common\AbstractModel;
 class InstanceOptions extends AbstractModel
 {
     /**
+     * Deprecated: NestedVirtualization 已废弃，请不要使用。
      * NestedVirtualization 是否启用嵌套虚拟化。
-     * 如果要开启嵌套虚拟化，需要联系Support开通，否则设置无效。
+     * 该功能已下线。
+     *
+     * @deprecated
      */
     public ?bool $nestedVirtualization = null;
 }

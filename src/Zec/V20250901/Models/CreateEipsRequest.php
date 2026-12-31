@@ -109,7 +109,7 @@ class CreateEipsRequest extends AbstractModel
 
     /**
      * ClusterId 共享带宽包ID。
-     * 当网络计费方式为共享带宽包计费(`BandwidthCluster`)时需要指定。
+     * 当网络计费方式为共享带宽包计费(`BandwidthCluster`)时需要指定，须为本账号下的共享带宽包，且其城市与线路须与弹性公网IP（`Remote EIP`为远端节点）一致。
      */
     public ?string $clusterId = null;
 
@@ -158,6 +158,13 @@ class CreateEipsRequest extends AbstractModel
      * `STRICT`严格模式必须同时指定`bandwidth`。
      */
     public ?string $rateLimitMode = null;
+
+    /**
+     * DryRun 是否只预检本次请求。
+     * 为`true`时只做受理校验（带宽与流量包上限、共享带宽包、配额、库存等），不预占地址、不创建弹性公网IP、不产生订单；校验不通过时返回对应错误码，通过时`eipIds`为空列表、`orderNumber`为空。
+     * 库存在预检之后仍可能被占用，实际创建时仍可能因库存不足失败。
+     */
+    public ?bool $dryRun = null;
 
     /** @var array<string,'string'|'int'|'float'|'bool'> */
     protected static array $_scalarArrayTypeMap = [
