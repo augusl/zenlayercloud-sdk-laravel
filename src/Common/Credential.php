@@ -89,6 +89,8 @@ final class Credential implements CredentialInterface
      * Block serialization entirely — there is no safe way to round-trip a
      * Credential through a string. Force callers to reconstruct from the
      * original Laravel config values.
+     *
+     * @return array<string,mixed>
      */
     public function __serialize(): array
     {

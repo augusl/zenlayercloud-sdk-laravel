@@ -58,6 +58,7 @@ final class TokenCredential implements CredentialInterface
         return ['token' => '*** redacted ***'];
     }
 
+    /** @return array<string,mixed> */
     public function __serialize(): array
     {
         throw new ZenlayerCloudSdkException(

@@ -66,6 +66,7 @@ final class StsCredential implements SecurityTokenCredentialInterface
         ];
     }
 
+    /** @return array<string,mixed> */
     public function __serialize(): array
     {
         throw new ZenlayerCloudSdkException(
